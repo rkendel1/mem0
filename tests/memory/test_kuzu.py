@@ -1,3 +1,10 @@
+"""
+Tests for the 'kuzu' provider (backwards compatibility).
+
+Note: The 'kuzu' provider is deprecated and now uses RyuGraph internally.
+These tests verify that existing code using the 'kuzu' provider continues to work.
+For new code, use the 'ryu' provider (see test_ryu.py).
+"""
 import numpy as np
 import pytest
 from unittest.mock import Mock, patch
@@ -5,7 +12,7 @@ from mem0.memory.kuzu_memory import MemoryGraph
 
 
 class TestKuzu:
-    """Test that Kuzu memory works correctly"""
+    """Test that Kuzu memory works correctly (uses RyuGraph internally)"""
 
     # Create distinct embeddings that won't match with threshold=0.7
     # Each embedding is mostly zeros with ones in different positions to ensure low similarity

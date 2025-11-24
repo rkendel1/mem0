@@ -1,11 +1,14 @@
 import logging
+import warnings
 
 from mem0.memory.utils import format_entities
 
 try:
-    import kuzu
+    import ryu
 except ImportError:
-    raise ImportError("kuzu is not installed. Please install it using pip install kuzu")
+    raise ImportError(
+        "The 'kuzu' provider requires ryugraph. Please install it using: pip install 'mem0ai[graph]' or pip install ryugraph"
+    )
 
 try:
     from rank_bm25 import BM25Okapi
@@ -28,6 +31,15 @@ logger = logging.getLogger(__name__)
 
 class MemoryGraph:
     def __init__(self, config):
+        # Emit deprecation warning for kuzu provider
+        warnings.warn(
+            "The 'kuzu' provider is deprecated and will be removed in a future version. "
+            "Please use 'ryu' instead. Kuzu has been archived and replaced by RyuGraph (ryu). "
+            "Your existing code will continue to work as the 'kuzu' provider now uses RyuGraph internally.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+
         self.config = config
 
         self.embedding_model = EmbedderFactory.create(
@@ -40,8 +52,9 @@ class MemoryGraph:
         if self.embedding_dims is None or self.embedding_dims <= 0:
             raise ValueError(f"embedding_dims must be a positive integer. Given: {self.embedding_dims}")
 
-        self.db = kuzu.Database(self.config.graph_store.config.db)
-        self.graph = kuzu.Connection(self.db)
+        # Using RyuGraph internally for backwards compatibility
+        self.db = ryu.Database(self.config.graph_store.config.db)
+        self.graph = ryu.Connection(self.db)
 
         self.node_label = ":Entity"
         self.rel_label = ":CONNECTED_TO"
